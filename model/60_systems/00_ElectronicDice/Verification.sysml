@@ -7,7 +7,7 @@ package DiceVerification {
         @VerificationMethod { kind = VerificationMethodKind::test; }
 
         doc /* The controller selected by DiceIntegration receives one physical
-             * press with scripted contact bounce. The assertion reads the roll
+             * press with scripted contact bounce. The end-time evaluation reads the roll
              * count directly so two identical displayed faces cannot hide a
              * duplicate roll. The case exercises the controller in isolation. */
         subject controller : RollController::RollControllerArchitecture;
@@ -21,8 +21,12 @@ package DiceVerification {
             then send new ButtonClosed() to controller;
             then accept after 0.040 [s];
         }
-        assert constraint singleRoll { controller.firmware.acceptedRolls == 1 }
-        assert constraint firstFace { controller.firmware.face == 1 }
+        then action evaluate {
+            out verdict : VerdictKind = PassIf(
+                (controller.debounceLogic.acceptedRolls == 1)
+                and (controller.debounceLogic.face == 1));
+        }
+        return verdict : VerdictKind = evaluate.verdict;
     }
 
     verification <'DICE-VER-002'> releaseAndRollAgain {
@@ -45,7 +49,11 @@ package DiceVerification {
             then send new ButtonClosed() to controller;
             then accept after 0.040 [s];
         }
-        assert constraint twoRolls { controller.firmware.acceptedRolls == 2 }
-        assert constraint secondFace { controller.firmware.face == 2 }
+        then action evaluate {
+            out verdict : VerdictKind = PassIf(
+                (controller.debounceLogic.acceptedRolls == 2)
+                and (controller.debounceLogic.face == 2));
+        }
+        return verdict : VerdictKind = evaluate.verdict;
     }
 }

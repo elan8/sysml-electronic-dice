@@ -1,12 +1,13 @@
 {
   "schema_version": 1,
-  "root": "DiceCircuit::Stm32Bench",
+  "root": "DiceCircuit::Board",
   "state": "DiceElf::Firmware::running",
   "case": "DiceElf::playSixRolls",
   "elf": {
     "image": "dice.elf",
-    "system": "",
+    "system": "board.yaml",
     "tick_ns": 1000000,
+    "tick_interval": 16,
     "observations": [
       {
         "attribute": "DiceElf::Firmware::running::rolls",

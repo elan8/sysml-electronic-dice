@@ -12,6 +12,7 @@ const RCC_AHB1ENR: usize = 0x4002_3830;
 const GPIOA: usize = 0x4002_0000;
 const GPIOD: usize = 0x4002_0c00;
 const SYSTICK: usize = 0xe000_e010;
+const RESET_CLOCK_HZ: u32 = 16_000_000;
 const LED_PINS: u32 = 0x7f;
 const PIPS: [u32; 7] = [0, 8, 65, 73, 99, 107, 119];
 
@@ -51,7 +52,7 @@ extern "C" fn Reset() -> ! {
     write(GPIOA, read(GPIOA) & !3);
     write(GPIOD, (read(GPIOD) & !0x3fff) | 0x1555);
     write(GPIOD + 0x18, LED_PINS << 16);
-    write(SYSTICK + 4, 167_999); // 1 ms with the bench's 168 MHz core clock.
+    write(SYSTICK + 4, RESET_CLOCK_HZ / 1_000 - 1);
     write(SYSTICK + 8, 0);
     write(SYSTICK, 7); // Processor clock, interrupt enabled.
     loop {

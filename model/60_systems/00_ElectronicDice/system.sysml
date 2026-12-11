@@ -34,19 +34,19 @@ package ElectronicDice {
         part rollButton : PushButton;
         part controller : RollController::RollControllerSpecification;
         part pipDisplay : PipDisplay;
-        part battery : Battery;
+        part supply : PowerSupply;
 
         bind button = rollButton.actuator;
         bind display = pipDisplay.pips;
         connect rollButton.contact to controller.contact;
         connect controller.command to pipDisplay.command;
-        connect battery.supply to controller.supply;
-        connect battery.supply to pipDisplay.supply;
+        connect supply.supply to controller.supply;
+        connect supply.supply to pipDisplay.supply;
     }
 
     part def DiceIntegration :> DiceArchitecture, SystemIntegration {
         part redefines controller : RollController::RollControllerArchitecture;
-        part redefines battery : ThreeAaaAlkalinePack;
+        part redefines supply : Regulated3v3Supply;
     }
     part demoDie : DiceIntegration;
     dependency circuitRealizesSelectedDesign from DiceCircuit::Board to DiceIntegration;

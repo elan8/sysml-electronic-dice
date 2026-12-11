@@ -1,30 +1,32 @@
 # Project baseline
 
-- System of interest is `ElectronicDice::demoDie`. The player operates the button and reads the display from outside the product boundary.
-- The model follows Elan8 methodology 0.5.0. The die has specification, architecture and integration definitions. The developed roll controller has a specification and an architecture. The selected die integration redefines its controller usage with that architecture.
-- The language baseline is SysML v2.0 with the 2026-04 standard-library distribution. The validated Spec42 release is 0.60.2.
-- The local run used the domain-library source at revision `f546777607f153293adc7f913eceaa680315cc19` under `run42/.cache/domain-library/model`. This supplies the Elan8 method roles. Doc42 0.8.1 supplies the document vocabulary and rendering.
-- The tested Run42 executable reports `0.0.0 (Rumoca 0.10.4 embedded) (unlicensed development build)`. Its SHA-256 is `ffc8415ca0334f780282d3a93adc6aee866a69003ba2b4c79e56b0449cb34645`. Run42 records its build status and input hashes in each verdict file.
+The system of interest is `ElectronicDice::demoDie`, a pushbutton and a seven-pip
+LED display driven by one STM32F407VGT6. The SysML specification, architecture
+and integration follow the Elan8 system-engineering roles. The architecture
+allocates a reference debounce behavior to the MCU. The co-simulation executes
+its Cortex-M firmware on LabWired.
 
-## Local reproduction
+| Component | Baseline |
+| --- | --- |
+| SysML language and library | SysML v2.0, 2026-04 standard-library sources |
+| Model checker | Spec42 0.64.0 |
+| Run42 interface | 0.2.0, including whole-run assertions and explicit `PassIf` verdicts |
+| Simulation engines | Run42's Rumoca 0.11.1 and pinned LabWired host `labwired-v0.1.0` |
+| Elan8 library | Domain library 0.11.0, including physical-modeling metadata |
+| Report generation | Doc42 with Run42 verdict-evidence support |
 
-From the workspace containing the Elan8 checkouts:
+## Verification
 
-```powershell
-./sysml-electronic-dice/scripts/demo.ps1 `
-    -Spec42 ./.cleanup/spec42-0.60.2-ci/spec42.exe `
-    -Run42 ./run42/target/debug/run42.exe `
-    -Doc42 ./doc42/target/release-0.8.1/windows/doc42.exe `
-    -StdlibPath ./run42/.cache/sysml-stdlib-2026-04/expanded `
-    -DomainLibraryPath ./run42/.cache/domain-library/model
-```
+- The reference behavior receives logical button events. The 10 ms setting
+  qualifies stable presses and releases. The 3 ms comparison intentionally
+  accepts extra rolls in both scripted debounce cases.
+- The standalone electrical cases script the contact and GPIO states. They
+  check the rail, supply current, button and LED currents at the specified
+  end times. They share the topology and electrical assumptions of the
+  firmware-driven model.
+- The LabWired case accepts one roll for each bouncing press. The applied
+  GPIO transitions are observed at 29, 129, 229, 329, 429 and 529 ms. The
+  display blanks at 779 ms. The fixture checks current at every observed
+  millisecond and reports the ELF, board and engine fingerprints.
 
-The selected model passes Spec42 with zero warnings or errors. A Spec42 model export with referenced library elements also passes the methodology's `check_structure.py --complete-selection` check. Both controller cases fail their assertions at 3 ms and pass at 10 ms. The three electrical cases pass at both settings. Doc42 reads both JSON files and generates the report.
-
-The controller stimulus starts with the switch open. The 6 ms transients and 40 ms stable periods are illustrative. Those cases inject logical edges and observe the selected controller. The electrical cases use the fixed 4.5 V battery equivalent, a scripted contact closure and scripted GPIO outputs. The electrical run records the final voltage and current observations and provides per-case traces. The [schematic and circuit notes](hardware/README.md) document the selected components and equivalent-model assumptions.
-
-## Closed-loop verification
-
-Run the local reproduction command above with `scripts/closed-loop.ps1` in place of `scripts/demo.ps1`. The script also uses Rust with the `wasm32-unknown-unknown` target. The case runs on the Run42 Wasm–Modelica backend with the [closed-loop driver](co-simulation/driver.json). It asserts 24 sampled contact edges, six accepted rolls, correct pip currents for every face, and a blank state 250 ms after the last roll.
-
-The contact changes halfway between sample ticks. The controller accepts rolls at 28, 128, 228, 328, 428 and 528 ms, and commands blank at 778 ms. Run42 records the currently applied command and its physical response before applying the next command, so those transitions appear one sample later in the CSV. `DICE-VR-002.pdf` reports the verdict, and the trace records the applied face and circuit voltages and currents.
+See [reproduction commands](README.md) and [electrical assumptions](hardware/README.md).

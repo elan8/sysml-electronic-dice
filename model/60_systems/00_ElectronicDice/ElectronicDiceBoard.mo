@@ -5,17 +5,17 @@ package ElectronicDiceBoard "Electrical equivalents for the electronic die"
     flow Real i(unit = "A");
   end Pin;
 
-  model AlkalinePack "Three series cells represented by one Thevenin equivalent"
+  model RegulatedSupply "Nominal regulated output and effective source resistance"
     parameter Real voltage(unit = "V");
     parameter Real internalResistance(unit = "Ohm");
     Pin positive;
     Pin negative;
-    Real current(unit = "A") "Positive on discharge";
+    Real current(unit = "A") "Positive when supplying current";
   equation
     current = -positive.i;
     positive.i + negative.i = 0;
     positive.v - negative.v = voltage - internalResistance * current;
-  end AlkalinePack;
+  end RegulatedSupply;
 
   model Resistor
     parameter Real resistance(unit = "Ohm");
@@ -153,21 +153,6 @@ package ElectronicDiceBoard "Electrical equivalents for the electronic die"
     bottomRightDriver.lowVoltage = gnd.v;
   end GpioOutputs;
 
-  partial model AtTiny1616Outputs
-    extends GpioOutputs;
-    Real activeFace "0 blanks the display";
-  equation
-    topLeftHigh = activeFace >= 1.5;
-    topRightHigh = activeFace >= 3.5;
-    middleLeftHigh = activeFace >= 5.5;
-    centerHigh = (activeFace >= 0.5 and activeFace < 1.5)
-      or (activeFace >= 2.5 and activeFace < 3.5)
-      or (activeFace >= 4.5 and activeFace < 5.5);
-    middleRightHigh = activeFace >= 5.5;
-    bottomLeftHigh = activeFace >= 3.5;
-    bottomRightHigh = activeFace >= 1.5;
-  end AtTiny1616Outputs;
-
   model Stm32GpioIo "Seven GPIO levels from an emulated STM32F407"
     extends GpioOutputs;
     input Real pd0;
@@ -187,18 +172,19 @@ package ElectronicDiceBoard "Electrical equivalents for the electronic die"
     bottomRightHigh = pd6 >= 0.5;
   end Stm32GpioIo;
 
-  model AtTiny1616Io "Independent component verification fixture"
-    extends AtTiny1616Outputs;
+  model ScriptedStm32Io "Independent fixture exercises blank, six pips, then one"
+    extends GpioOutputs;
+    Boolean showingSix;
   equation
-    activeFace = if time < 0.001 then 0 else if time < 0.006 then 6 else 1;
-  end AtTiny1616Io;
-
-  model DrivenAtTiny1616Io "Face command held between controller samples"
-    extends AtTiny1616Outputs;
-    input Real faceCommand;
-  equation
-    activeFace = faceCommand;
-  end DrivenAtTiny1616Io;
+    showingSix = time >= 0.001 and time < 0.006;
+    topLeftHigh = showingSix;
+    topRightHigh = showingSix;
+    middleLeftHigh = showingSix;
+    centerHigh = time >= 0.006;
+    middleRightHigh = showingSix;
+    bottomLeftHigh = showingSix;
+    bottomRightHigh = showingSix;
+  end ScriptedStm32Io;
 
   model Ground
     Pin pin;

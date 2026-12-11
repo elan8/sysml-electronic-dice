@@ -1,0 +1,5 @@
+# Use the STM32F407's internal reset clock used by the firmware.
+name: electronic-dice-stm32f407
+chip: "@STM32F407_CHIP@"
+cpu_hz: 16000000
+external_devices: []

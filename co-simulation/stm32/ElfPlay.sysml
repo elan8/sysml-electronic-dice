@@ -4,7 +4,7 @@ package DiceElf {
     private import SI::*;
     private import VerificationCases::*;
 
-    part def Firmware {
+    part def Firmware :> DiceLibrary::STM32F407VGT6 {
         state running {
             attribute rolls : Integer;
             attribute contactEdges : Integer;
@@ -39,17 +39,18 @@ package DiceElf {
             verify DiceCircuit::pipDrive;
         }
         action play { accept after 0.800 [s]; }
-        assert constraint sixAccepted { firmware.running.rolls == 6 }
-        assert constraint sixBouncingPresses { firmware.running.contactEdges == 24 }
-        assert constraint blankedAfterSixth {
-            firmware.running.blankMs - firmware.running.lastRollMs == 250
+        then action evaluate {
+            out verdict : VerdictKind = PassIf(
+                firmware.running.rolls == 6 and firmware.running.contactEdges == 24
+                and firmware.running.blankMs - firmware.running.lastRollMs == 250
+                and firmware.running.topLeft == 0 and firmware.running.topLeftCurrent < 0.00001 [A]
+                and firmware.running.topRight == 0 and firmware.running.topRightCurrent < 0.00001 [A]
+                and firmware.running.middleLeft == 0 and firmware.running.middleLeftCurrent < 0.00001 [A]
+                and firmware.running.center == 0 and firmware.running.centerCurrent < 0.00001 [A]
+                and firmware.running.middleRight == 0 and firmware.running.middleRightCurrent < 0.00001 [A]
+                and firmware.running.bottomLeft == 0 and firmware.running.bottomLeftCurrent < 0.00001 [A]
+                and firmware.running.bottomRight == 0 and firmware.running.bottomRightCurrent < 0.00001 [A]);
         }
-        assert constraint topLeftBlank { firmware.running.topLeft == 0 and firmware.running.topLeftCurrent < 0.00001 [A] }
-        assert constraint topRightBlank { firmware.running.topRight == 0 and firmware.running.topRightCurrent < 0.00001 [A] }
-        assert constraint middleLeftBlank { firmware.running.middleLeft == 0 and firmware.running.middleLeftCurrent < 0.00001 [A] }
-        assert constraint centerBlank { firmware.running.center == 0 and firmware.running.centerCurrent < 0.00001 [A] }
-        assert constraint middleRightBlank { firmware.running.middleRight == 0 and firmware.running.middleRightCurrent < 0.00001 [A] }
-        assert constraint bottomLeftBlank { firmware.running.bottomLeft == 0 and firmware.running.bottomLeftCurrent < 0.00001 [A] }
-        assert constraint bottomRightBlank { firmware.running.bottomRight == 0 and firmware.running.bottomRightCurrent < 0.00001 [A] }
+        return verdict : VerdictKind = evaluate.verdict;
     }
 }
