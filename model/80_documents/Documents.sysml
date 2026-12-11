@@ -5,14 +5,14 @@ package DiceDocuments {
         @Document {
             title = "Electronic Dice Verification Report";
             number = "DICE-VR-001";
-            revision = "B";
+            revision = "C";
             status = "Demo";
             template = "verification-report";
         }
         view comparison {
-            @Section { title = "Debounce comparison"; }
+            @Section { title = "SysML debounce comparison"; }
             doc /* The same scripted cases run first at 3 ms, then at the
-                 * selected 10 ms setting. The stimulus and assertions stay fixed. */
+                 * selected 10 ms setting. The stimulus and end-time checks use the same definitions. */
             @Table {
                 columns = "Case = name, Verdict = verdict, Detail = verdict-detail";
                 kind = "verification case";
@@ -51,9 +51,9 @@ package DiceDocuments {
             expose DiceCircuit::buttonLevels;
         }
         view electricalResults {
-            @Section { title = "Battery-powered circuit results"; }
-            doc /* A nominal 4.5 V source represents three series AAA alkaline
-                 * cells. The Modelica circuit includes the supply, decoupling,
+            @Section { title = "STM32F407 electrical fixture"; }
+            doc /* A nominal 3.3 V regulated source supplies the STM32F407 equivalent.
+                 * The Modelica circuit includes the supply, decoupling,
                  * button and seven LED branches. The electrical test fixture
                  * commands the LED outputs independently of the button. */
             @Table {
@@ -61,22 +61,22 @@ package DiceDocuments {
                 kind = "verification case";
                 verdicts = "electrical-verdicts.json";
             }
-            expose DiceCircuit::blankReleased;
-            expose DiceCircuit::sixPressed;
-            expose DiceCircuit::oneReleased;
+            expose DiceCircuitChecks::blankReleased;
+            expose DiceCircuitChecks::sixPressed;
+            expose DiceCircuitChecks::oneReleased;
         }
         view architecture : StandardViewDefinitions::InterconnectionView {
             @Section { title = "Product architecture"; }
             doc /* The button supplies raw contact edges to the roll controller.
                  * The controller qualifies those edges and sends the selected
-                 * face to the seven-LED display. The battery supplies both.
+                 * face to the seven-LED display. The regulated source supplies both.
                  * The cases exercise the controller and observe its roll count
                  * and face command. They stop at the controller interface. */
             @Diagram { depth = 0; }
             expose ElectronicDice::DiceArchitecture::rollButton;
             expose ElectronicDice::DiceArchitecture::controller;
             expose ElectronicDice::DiceArchitecture::pipDisplay;
-            expose ElectronicDice::DiceArchitecture::battery;
+            expose ElectronicDice::DiceArchitecture::supply;
         }
     }
 }

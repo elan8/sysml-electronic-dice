@@ -4,7 +4,7 @@ package DiceElf {
     private import SI::*;
     private import VerificationCases::*;
 
-    part def Firmware {
+    part def Firmware :> DiceLibrary::STM32F407VGT6 {
         state running {
             attribute rolls : Integer;
             attribute contactEdges : Integer;

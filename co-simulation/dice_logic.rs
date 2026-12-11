@@ -1,4 +1,4 @@
-//! Timing and face selection shared by the Wasm and Cortex-M controllers.
+//! Debounce, display timing, and face selection for the STM32F407 firmware.
 
 pub struct Dice {
     pub raw_pressed: bool,

@@ -11,14 +11,12 @@ package RollController {
         port supply : ~SupplyPort;
     }
 
-    part def Microcontroller;
-
     part def RollControllerArchitecture
         :> RollControllerSpecification, SystemArchitecture {
-        part microcontroller : Microcontroller;
+        part microcontroller : STM32F407VGT6;
 
-        state firmware {
-            doc /* The logical switch harness sends one event per raw edge. A
+        state debounceLogic {
+            doc /* The behavioral reference receives one event per raw edge. A
                  * press or release qualifies after its level stays stable for
                  * the debounce interval. The sequence 1 through 6 is a
                  * deterministic stand-in for the product's roll generator. */
@@ -62,7 +60,7 @@ package RollController {
             transition confirmRelease first qualifyingRelease then ready;
         }
 
-        bind command.face = firmware.face;
-        allocate firmware to microcontroller;
+        bind command.face = debounceLogic.face;
+        allocate debounceLogic to microcontroller;
     }
 }
