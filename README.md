@@ -38,7 +38,7 @@ The standalone controller uses raw contact edges with 6 ms transient pulses and 
 
 The standalone circuit cases apply scripted button and GPIO states. They verify blank with the button released, six pips with the button held, and the center pip with the button released. The simulation uses nominal component equivalents and a fixed battery model.
 
-## Run the closed-loop demo
+## Historical WebAssembly closed-loop demo
 
 Use the same toolchain plus Rust with the `wasm32-unknown-unknown` target. Run42 needs its Wasm–Modelica execution driver with ABI 2. From this project directory:
 
@@ -53,25 +53,25 @@ The [verification monitor](co-simulation/play_monitor.rs) checks the roll count 
 
 The controller runs as a Wasm guest with a deterministic face sequence. Random face selection, a flashable ATtiny1616 build, battery life, and bench validation are follow-on work.
 
-## Compare the MCU emulators
+## Verify the STM32 GPIO loop on LabWired
 
 The STM32F407 bench uses a 3.3 V supply and seven 560 Ω LED resistors. The Rust ELF
 uses the MCU’s SysTick and GPIO registers. Run42 sends the circuit’s button level
 to PA0 and drives the Modelica LED branches with PD0 through PD6.
 
-Build the LabWired and Renode firmware helpers from Run42, set `RUN42_ELF_HOST`
-and `RUN42_RENODE_HOST` to the executables, and set `RUN42_RENODE` to the Renode
-1.17 executable. The comparison also needs Python 3 and the Rust
-`thumbv7em-none-eabihf` target.
+Use a [Run42 build with `verify --case`](https://github.com/elan8/run42/pull/91), Python 3, and the Rust
+`thumbv7em-none-eabihf` target. Run42 installs its pinned LabWired host on first
+use. Use the `nucleo-f407.yaml` manifest from the Run42 package's
+`examples/bldc/board/systems` directory and keep it beside its board resources.
 
 ```powershell
 rustup target add thumbv7em-none-eabihf
-./scripts/compare-elf.ps1 -StdlibPath <expanded-stdlib> -DomainLibraryPath <domain-library-model> -LabWiredSystem <nucleo-f407.yaml>
+./scripts/labwired-elf.ps1 -StdlibPath <expanded-stdlib> -DomainLibraryPath <domain-library-model> -LabWiredSystem <nucleo-f407.yaml>
 ```
 
-This command builds one ELF and runs the case against both hosts. It checks the
-seven physical LED currents against the schematic’s pip map at every sampled
-millisecond and compares face-transition times within one sample. The firmware
-must report exactly 250 SysTick milliseconds from its last accepted roll to
-blanking. The verdicts and traces are
-written under `generated/elf-comparison-*`.
+The script builds one ELF and runs `DiceElf::playSixRolls`. The case checks six
+accepted rolls from 24 contact edges and a 250 ms display timeout. An independent
+trace check verifies all seven LED currents at each millisecond from 0 to 800 ms
+and confirms the face sequence and display blanking. The verdict and traces are
+written under `generated/labwired-elf-*`. Add `-CheckFailures` to also verify that
+a missing host and an unsupported GPIO pad produce case-level errors.

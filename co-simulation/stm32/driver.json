@@ -7,6 +7,7 @@
     "image": "dice.elf",
     "system": "",
     "tick_ns": 1000000,
+    "tick_interval": 16,
     "observations": [
       {
         "attribute": "DiceElf::Firmware::running::rolls",
