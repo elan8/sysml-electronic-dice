@@ -14,7 +14,7 @@ and 560 Ω LED resistors. [Circuit and pin map](hardware/README.md)
 
 ## Run the firmware and circuit together
 
-Use PowerShell 7, Python 3, Spec42, Run42 0.2.0 or later, and Rust with the
+Use PowerShell 7, Python 3, Spec42, Run42 0.3 or later, and Rust with the
 `thumbv7em-none-eabihf` target. Run42 needs an Elan8 account with Run42 access.
 The script uses the STM32F407 chip descriptor shipped beside the Run42 executable
 and configures LabWired for the same 16 MHz reset clock as the firmware. Run42
@@ -25,6 +25,8 @@ rustup target add thumbv7em-none-eabihf
 ./scripts/labwired-elf.ps1 -StdlibPath <expanded-stdlib> -DomainLibraryPath <domain-library-model>
 ```
 
+The SysML scenario `DiceElf::playOnBoard` supplies the firmware and GPIO mappings.
+Use a domain library that includes `PhysicalModeling::SampledController`.
 Run42 drives PA0 from the Modelica button voltage every millisecond and
 applies the seven GPIO outputs to the LED circuit. The case checks six rolls
 from 24 contact edges and a 250 ms display timeout. An independent checker
@@ -32,8 +34,9 @@ verifies each LED current and the face sequence across 801 samples, then
 checks blanking. The script writes the verdict and CSV/SVG traces under
 `generated/labwired-elf-*`. Add `-CheckFailures` to exercise missing-host and
 unsupported-pad errors, or `-Doc42 doc42` to generate `DICE-VR-002.pdf`.
-With a Run42 source build, pass `-LabWiredChip` with the packaged
-`examples/bldc/board/chips/stm32f407.yaml` and keep its neighboring resources.
+With a Run42 source build, pass `-Run42LibraryPath` with the checkout’s
+`run42-library` and `-LabWiredChip` with the packaged
+`examples/bldc/board/chips/stm32f407.yaml`.
 
 ## Run the reference and electrical checks
 
