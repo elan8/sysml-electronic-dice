@@ -8,6 +8,7 @@ param(
     [Parameter(Mandatory)][string]$StdlibPath,
     [Parameter(Mandatory)][string]$DomainLibraryPath,
     [string]$LabWiredChip,
+    [string]$Run42LibraryPath,
     [switch]$CheckFailures
 )
 
@@ -15,8 +16,15 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $stdlib = (Resolve-Path -LiteralPath $StdlibPath).Path
 $domain = (Resolve-Path -LiteralPath $DomainLibraryPath).Path
+$installation = Split-Path -Parent (Get-Command $Run42 -CommandType Application -ErrorAction Stop).Source
+if (!$Run42LibraryPath) {
+    $Run42LibraryPath = Join-Path $installation 'run42-library'
+}
+if (!(Test-Path -LiteralPath (Join-Path $Run42LibraryPath 'Run42Controller.sysml') -PathType Leaf)) {
+    throw 'Pass -Run42LibraryPath with the run42-library directory from the Run42 source checkout.'
+}
+$run42Library = (Resolve-Path -LiteralPath $Run42LibraryPath).Path
 if (!$LabWiredChip) {
-    $installation = Split-Path -Parent (Get-Command $Run42 -CommandType Application -ErrorAction Stop).Source
     $LabWiredChip = Join-Path $installation 'examples/bldc/board/chips/stm32f407.yaml'
     if (!(Test-Path -LiteralPath $LabWiredChip -PathType Leaf)) {
         throw 'Pass -LabWiredChip with the STM32F407 chip descriptor from the Run42 package.'
@@ -41,7 +49,7 @@ foreach ($source in $sources) {
 }
 Copy-Item -LiteralPath (Join-Path $fixture 'ElfPlay.sysml') -Destination (Join-Path $model '60_systems/00_ElectronicDice')
 
-& $Spec42 check $model --workspace-root $model --stdlib-path $stdlib --disable-kpar-library domain --disable-kpar-library method --library-path $domain --warnings-as-errors
+& $Spec42 check $model --workspace-root $model --stdlib-path $stdlib --disable-kpar-library domain --disable-kpar-library method --library-path $domain --library-path $run42Library --warnings-as-errors
 if ($LASTEXITCODE -ne 0) { throw 'Spec42 ELF fixture validation failed.' }
 
 $linker = Join-Path $fixture 'firmware.ld'
@@ -49,22 +57,23 @@ $firmware = Join-Path $run 'dice.elf'
 & $Rustc --edition 2021 --target thumbv7em-none-eabihf -C opt-level=2 -C panic=abort -C "link-arg=-T$linker" -o $firmware (Join-Path $fixture 'main.rs')
 if ($LASTEXITCODE -ne 0) { throw 'Building the Cortex-M ELF failed.' }
 
-$case = 'DiceElf::playSixRolls'
-$config = Get-Content -LiteralPath (Join-Path $fixture 'driver.json') -Raw | ConvertFrom-Json -AsHashtable
 $manifest = Get-Content -LiteralPath (Join-Path $fixture 'board.yaml') -Raw
 $manifest.Replace('"@STM32F407_CHIP@"', (ConvertTo-Json -InputObject $chip -Compress)) |
     Set-Content -LiteralPath (Join-Path $run 'board.yaml') -Encoding utf8NoBOM
-$driver = Join-Path $run 'labwired.json'
-$config | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $driver -Encoding utf8NoBOM
-& $Run42 verify $model $domain --stdlib $stdlib --driver $driver --out (Join-Path $run 'labwired-verdicts.json') --trace-dir (Join-Path $run 'labwired')
+& $Run42 verify $model $domain $run42Library --stdlib $stdlib --scenario DiceElf::playOnBoard --out (Join-Path $run 'labwired-verdicts.json') --trace-dir (Join-Path $run 'labwired')
 if ($LASTEXITCODE -ne 0) { throw "Run42 GPIO verification failed. See $run." }
 & $Python (Join-Path $fixture 'check_traces.py') $run
 if ($LASTEXITCODE -ne 0) { throw "The GPIO traces failed validation. See $run." }
 
 if ($CheckFailures) {
+    $case = 'DiceElf::playSixRolls'
+    $config = Get-Content -LiteralPath (Join-Path $fixture 'driver.json') -Raw | ConvertFrom-Json -AsHashtable
+    $driver = Join-Path $run 'labwired.json'
+    $config | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $driver -Encoding utf8NoBOM
+
     function Assert-VerificationError($name, $file, $message) {
         $out = Join-Path $run "$name-verdicts.json"
-        & $Run42 verify $model $domain --stdlib $stdlib --driver $file --out $out
+        & $Run42 verify $model $domain $run42Library --stdlib $stdlib --driver $file --out $out
         if ($LASTEXITCODE -eq 0 -or !(Test-Path -LiteralPath $out)) {
             throw "Expected a recorded verification error for $name. See $run."
         }

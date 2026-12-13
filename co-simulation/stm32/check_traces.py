@@ -47,7 +47,8 @@ def check(run: Path) -> None:
         for index, name in enumerate(PIP_NAMES):
             current = float(sample[f"{name}.current"])
             active = mask & (1 << index)
-            if not (0.002 <= current <= 0.005 if active else 0.0 <= current < 0.00001):
+            # Allow negligible signed roundoff at an algebraic zero.
+            if not (0.002 <= current <= 0.005 if active else -1e-12 <= current < 0.00001):
                 raise ValueError(f"{name} current at {tick} ms does not match GPIO")
     if [face for _, face in transitions] != [1, 2, 3, 4, 5, 6, 0]:
         raise ValueError(f"incorrect face sequence: {transitions}")
