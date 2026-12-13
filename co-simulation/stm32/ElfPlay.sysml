@@ -77,10 +77,10 @@ package DiceElf {
         boardPath = "../../../board.yaml";
         peripheralCycles = 16;
     }
-    @ControllerInput about playOnBoard, playOnBoard::buttonVoltage { unit = "V"; }
+    @ControllerInput about playOnBoard, playOnBoard::buttonVoltage { unit = V; }
     @DigitalPinInput about playOnBoard, playOnBoard::buttonVoltage {
         pinName = "PA0";
-        threshold = 1.65;
+        threshold = 1.65 [V];
     }
     @ControllerOutput about playOnBoard, Firmware::running::rolls;
     @IntegerSymbolOutput about playOnBoard, Firmware::running::rolls { symbolName = "DICE_ROLLS"; }
@@ -94,35 +94,35 @@ package DiceElf {
     @ControllerOutput about playOnBoard, Firmware::running::topLeft;
     @DigitalPinOutput about playOnBoard, Firmware::running::topLeft { pinName = "PD0"; }
     @ExternalVariable about Firmware::running::topLeft { variableName = "pd0"; }
-    @PlantObservation about playOnBoard, Firmware::running::topLeftCurrent { variableName = "topLeft.current"; unit = "A"; }
+    @PlantObservation about playOnBoard, Firmware::running::topLeftCurrent { variableName = "topLeft.current"; unit = A; }
 
     @ControllerOutput about playOnBoard, Firmware::running::topRight;
     @DigitalPinOutput about playOnBoard, Firmware::running::topRight { pinName = "PD1"; }
     @ExternalVariable about Firmware::running::topRight { variableName = "pd1"; }
-    @PlantObservation about playOnBoard, Firmware::running::topRightCurrent { variableName = "topRight.current"; unit = "A"; }
+    @PlantObservation about playOnBoard, Firmware::running::topRightCurrent { variableName = "topRight.current"; unit = A; }
 
     @ControllerOutput about playOnBoard, Firmware::running::middleLeft;
     @DigitalPinOutput about playOnBoard, Firmware::running::middleLeft { pinName = "PD2"; }
     @ExternalVariable about Firmware::running::middleLeft { variableName = "pd2"; }
-    @PlantObservation about playOnBoard, Firmware::running::middleLeftCurrent { variableName = "middleLeft.current"; unit = "A"; }
+    @PlantObservation about playOnBoard, Firmware::running::middleLeftCurrent { variableName = "middleLeft.current"; unit = A; }
 
     @ControllerOutput about playOnBoard, Firmware::running::center;
     @DigitalPinOutput about playOnBoard, Firmware::running::center { pinName = "PD3"; }
     @ExternalVariable about Firmware::running::center { variableName = "pd3"; }
-    @PlantObservation about playOnBoard, Firmware::running::centerCurrent { variableName = "center.current"; unit = "A"; }
+    @PlantObservation about playOnBoard, Firmware::running::centerCurrent { variableName = "center.current"; unit = A; }
 
     @ControllerOutput about playOnBoard, Firmware::running::middleRight;
     @DigitalPinOutput about playOnBoard, Firmware::running::middleRight { pinName = "PD4"; }
     @ExternalVariable about Firmware::running::middleRight { variableName = "pd4"; }
-    @PlantObservation about playOnBoard, Firmware::running::middleRightCurrent { variableName = "middleRight.current"; unit = "A"; }
+    @PlantObservation about playOnBoard, Firmware::running::middleRightCurrent { variableName = "middleRight.current"; unit = A; }
 
     @ControllerOutput about playOnBoard, Firmware::running::bottomLeft;
     @DigitalPinOutput about playOnBoard, Firmware::running::bottomLeft { pinName = "PD5"; }
     @ExternalVariable about Firmware::running::bottomLeft { variableName = "pd5"; }
-    @PlantObservation about playOnBoard, Firmware::running::bottomLeftCurrent { variableName = "bottomLeft.current"; unit = "A"; }
+    @PlantObservation about playOnBoard, Firmware::running::bottomLeftCurrent { variableName = "bottomLeft.current"; unit = A; }
 
     @ControllerOutput about playOnBoard, Firmware::running::bottomRight;
     @DigitalPinOutput about playOnBoard, Firmware::running::bottomRight { pinName = "PD6"; }
     @ExternalVariable about Firmware::running::bottomRight { variableName = "pd6"; }
-    @PlantObservation about playOnBoard, Firmware::running::bottomRightCurrent { variableName = "bottomRight.current"; unit = "A"; }
+    @PlantObservation about playOnBoard, Firmware::running::bottomRightCurrent { variableName = "bottomRight.current"; unit = A; }
 }
